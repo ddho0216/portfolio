@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pps 임계값 점검기 · 안은호</title>
+<meta name="description" content="DDoS 경보용 pps 임계값을 넣으면 정상 트래픽 오탐률과 놓치는 공격 유형을 논문(CIC-DDoS2019 분석) 결과로 보여 주는 앱">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink: #111214; --sub: #4a4d53; --accent: #b8245a; --accent-soft: rgba(184,36,90,.10);
+    --c-hi: #7E1840; --c-mid: #C93A6E; --c-lo: #EC8FB2; --tint: #fff6f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--tint); min-height: 100vh; overflow-x: hidden;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased; word-break: keep-all; line-height: 1.6; }
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .8; }
+  .bg i:nth-child(1) { width: 520px; height: 520px; background: #ffb8d2; top: -160px; left: -140px; }
+  .bg i:nth-child(2) { width: 420px; height: 420px; background: #ff86b0; top: 260px; right: -160px; opacity: .45; }
+  .bg i:nth-child(3) { width: 600px; height: 600px; background: #ffe4ee; bottom: -220px; left: 20%; }
+  .glass { background: rgba(255,255,255,.66); border: 1px solid rgba(255,255,255,.75);
+    backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 12px 40px rgba(60,20,35,.07); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px 64px; }
+  a { color: var(--accent); }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; font-size: 14px; }
+  .top a { text-decoration: none; color: var(--sub); }
+
+  header.hero { padding: 36px 0 28px; }
+  .paper { font-size: 14px; color: var(--sub); margin: 0 0 14px; }
+  .paper b { color: var(--ink); font-weight: 700; }
+  .paper .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  h1 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.3; letter-spacing: -0.03em; margin: 0 0 14px; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .finding { font-size: 16px; color: var(--sub); margin: 0; }
+
+  .scen { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin: 8px 0 18px; }
+  .seg { display: inline-flex; border-radius: 999px; padding: 4px; }
+  .seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--sub); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .tabs button { text-align: left; border-radius: 20px; padding: 14px 16px; font: inherit; cursor: pointer; color: var(--ink);
+    border: 1px solid rgba(255,255,255,.75); transition: transform .15s ease, box-shadow .15s ease; }
+  .tabs button:hover { transform: translateY(-1px); }
+  .tabs button .no { font-size: 12px; font-weight: 800; color: var(--accent); }
+  .tabs button .t { display: block; font-weight: 700; font-size: 15px; line-height: 1.35; margin-top: 2px; }
+  .tabs button[aria-selected="true"] { background: #fff; box-shadow: 0 0 0 2px var(--accent) inset, 0 12px 30px rgba(184,36,90,.12); }
+
+  .panel { border-radius: 26px; padding: 26px; }
+  .panel[hidden] { display: none; }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .panel .how { font-size: 14px; color: var(--sub); margin: 0 0 18px; }
+  .field { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .field label { font-weight: 700; font-size: 15px; }
+  input[type=text], select { font: inherit; font-size: 18px; padding: 10px 14px; border-radius: 14px; border: 1px solid #e3c9d3;
+    background: #fff; width: 190px; color: var(--ink); }
+  select { width: 260px; font-size: 16px; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid rgba(184,36,90,.45); outline-offset: 2px; }
+  .unit { color: var(--sub); }
+  .btn { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+  .chips button { border: 1px solid #e8cfd9; background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--sub); }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 2px; }
+  .rangeax { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+  .msg { min-height: 22px; font-size: 14px; color: #9b1c4a; font-weight: 600; margin: 6px 0 0; }
+  .used { font-size: 13px; color: var(--sub); margin: 2px 0 0; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  .kpi { border-radius: 18px; padding: 14px 16px; background: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.9); }
+  .kpi .n { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 13px; color: var(--sub); }
+  .kpi.warn .n { color: var(--accent); }
+  .verdict { border-radius: 16px; padding: 12px 16px; background: var(--accent-soft); font-size: 15px; margin: 0 0 16px; }
+  .verdict b { color: var(--accent); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--sub); margin: 0 0 8px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .bars { list-style: none; margin: 0; padding: 0; }
+  .bars li { display: grid; grid-template-columns: 130px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; padding: 3px 0; }
+  .bars .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bars .nm small { color: var(--accent); font-weight: 700; margin-left: 3px; }
+  .bars .track { position: relative; height: 14px; border-radius: 4px; background: rgba(17,18,20,.06); }
+  .bars .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .35s ease; }
+  .bars .goal { position: absolute; left: 95%; top: -3px; bottom: -3px; border-left: 2px dashed rgba(17,18,20,.45); }
+  .bars .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  .typecard { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .compare { margin: 6px 0 0; }
+  .compare .row { display: grid; grid-template-columns: 120px 1fr 90px; gap: 10px; align-items: center; font-size: 13px; margin: 6px 0; }
+  .compare .track { height: 14px; border-radius: 4px; background: rgba(17,18,20,.06); position: relative; }
+  .compare .dot { position: absolute; top: -3px; width: 20px; height: 20px; border-radius: 50%; transform: translateX(-50%); border: 3px solid #fff; transition: left .35s ease; }
+  .compare .ax { display: grid; grid-template-columns: 120px 1fr 90px; gap: 10px; font-size: 11px; color: var(--sub); }
+  .compare .ax div:nth-child(2) { display: flex; justify-content: space-between; }
+
+  .limits { border-radius: 22px; padding: 20px 24px; margin-top: 18px; font-size: 14px; color: var(--sub); }
+  .limits h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .limits ul { margin: 0; padding-left: 18px; }
+  footer { font-size: 13px; color: var(--sub); margin-top: 20px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 680px) {
+    .tabs { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpis .kpi:last-child { grid-column: span 2; }
+    .bars li { grid-template-columns: 104px 1fr 50px; font-size: 12px; }
+    .typecard { grid-template-columns: 1fr; }
+    .compare .row, .compare .ax { grid-template-columns: 84px 1fr 70px; }
+    .panel { padding: 20px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <div class="top"><b>pps 임계값 점검기</b><a href="../index.html">← 안은호 포트폴리오</a></div>
+
+  <header class="hero">
+    <p class="paper"><span class="tag">논문을 적용한 앱</span><br>
+      논문: <b>CIC-DDoS2019 흐름 데이터에서 고정 pps 임계값의 탐지 한계 — 공격 유형별 Flow Packets/s 분석 (탐색적 연구)</b> · 안은호, 2026.11 · <a href="../assets/paper.pdf">PDF</a></p>
+    <h1>이 앱은 DDoS 경보 기준을 정하는 관제 담당자가 <em>pps 임계값 하나를 넣으면</em>, 정상 트래픽이 몇 % 잘못 울리고 어떤 공격 유형을 놓치는지 논문 결과로 바로 보여 줍니다.</h1>
+    <p class="finding">논문 결과: 정상 오탐률 5% 이하에서 17개 공격 유형을 모두 95% 이상 잡는 단일 고정 임계값은 없었습니다. 예) 1,000 pps → 정상 오탐 24.2%, 가장 못 잡는 유형 0.6%.</p>
+  </header>
+
+  <div class="scen">
+    <span>데이터 범위</span>
+    <div class="seg glass" role="group" aria-label="분석 시나리오">
+      <button type="button" data-scen="all" aria-pressed="true">전체 흐름 (주 분석)</button>
+      <button type="button" data-scen="no_tiny" aria-pressed="false">2µs 이하 흐름 제외 (민감도)</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="할 수 있는 작업">
+    <button type="button" role="tab" id="tab1" aria-controls="p1" aria-selected="true" class="glass"><span class="no">작업 1</span><span class="t">내 임계값이 무엇을 놓치는지 보기</span></button>
+    <button type="button" role="tab" id="tab2" aria-controls="p2" aria-selected="false" class="glass"><span class="no">작업 2</span><span class="t">허용 오탐률로 임계값 찾기</span></button>
+    <button type="button" role="tab" id="tab3" aria-controls="p3" aria-selected="false" class="glass"><span class="no">작업 3</span><span class="t">공격 유형별 필요한 임계값 보기</span></button>
+  </div>
+
+  <!-- 작업 1 -->
+  <section class="panel glass" id="p1" role="tabpanel" aria-labelledby="tab1">
+    <h2>내 임계값이 무엇을 놓치는지 보기</h2>
+    <p class="how">지금 쓰거나 쓰려는 pps 경보 기준을 넣으세요. 규칙은 논문과 같습니다: 흐름의 초당 패킷 수가 이 값 이상이면 경보.</p>
+    <div class="field">
+      <label for="t1">임계값</label>
+      <input type="text" id="t1" inputmode="decimal" value="1,000" autocomplete="off">
+      <span class="unit">pps</span>
+      <button type="button" class="btn" id="t1go">확인</button>
+    </div>
+    <div class="chips" aria-label="자주 쓰는 값">
+      <button type="button" data-t="100">100</button><button type="button" data-t="1000">1,000</button>
+      <button type="button" data-t="10000">10,000</button><button type="button" data-t="100000">100,000</button>
+      <button type="button" data-t="1000000">1,000,000</button>
+    </div>
+    <label class="sr" for="r1">임계값 슬라이더 (로그 눈금)</label>
+    <input type="range" id="r1" min="0" max="360" step="1" value="200">
+    <div class="rangeax" aria-hidden="true"><span>0.01</span><span>1</span><span>100</span><span>1만</span><span>100만</span><span>1천만</span></div>
+    <p class="msg" id="m1" role="alert"></p>
+    <div id="o1" aria-live="polite"></div>
+  </section>
+
+  <!-- 작업 2 -->
+  <section class="panel glass" id="p2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <h2>허용 오탐률로 임계값 찾기</h2>
+    <p class="how">정상 트래픽에 하루 몇 %까지 잘못된 경보를 감수할지 넣으세요. 그 안에서 가장 낮은(가장 많이 잡는) 임계값과, 그래도 놓치는 유형을 보여 줍니다.</p>
+    <div class="field">
+      <label for="f2">허용 정상 오탐률</label>
+      <input type="text" id="f2" inputmode="decimal" value="5" autocomplete="off">
+      <span class="unit">%</span>
+      <button type="button" class="btn" id="f2go">찾기</button>
+    </div>
+    <div class="chips"><button type="button" data-f="1">1%</button><button type="button" data-f="5">5%</button><button type="button" data-f="10">10%</button><button type="button" data-f="25">25%</button></div>
+    <p class="msg" id="m2" role="alert"></p>
+    <div id="o2" aria-live="polite"></div>
+  </section>
+
+  <!-- 작업 3 -->
+  <section class="panel glass" id="p3" role="tabpanel" aria-labelledby="tab3" hidden>
+    <h2>공격 유형별 필요한 임계값 보기</h2>
+    <p class="how">걱정되는 공격 유형을 고르세요. 그 유형을 95% 잡으려면 임계값이 얼마여야 하고, 그때 정상 트래픽은 몇 % 잘못 울리는지 보여 줍니다.</p>
+    <div class="field">
+      <label for="s3">공격 유형</label>
+      <select id="s3"></select>
+    </div>
+    <p class="msg" id="m3" role="alert"></p>
+    <div id="o3" aria-live="polite"></div>
+  </section>
+
+  <section class="limits glass">
+    <h3>이 결과를 어디까지 믿을 수 있나</h3>
+    <ul>
+      <li>실험실에서 만든 2019년 공개 데이터(CIC-DDoS2019)의 샘플링 사본 431,371개 흐름으로 계산했습니다. 실제 서비스의 정상 트래픽과 다를 수 있습니다.</li>
+      <li>흐름 하나의 초당 패킷 수만 봅니다. 목적지별로 합친 pps, 시간에 따라 바뀌는 기준선은 다루지 않습니다.</li>
+      <li>가설을 데이터를 본 뒤 세운 <b>탐색적 결과</b>입니다. "고정 임계값은 쓸모없다"가 아니라 "이 데이터에서 숫자 하나로 모든 유형을 잡지 못했다"입니다.</li>
+      <li>임계값은 논문 탐색 격자(10배마다 40칸, 0.01~1천만 pps) 중 입력값에 가장 가까운 값으로 계산합니다.</li>
+    </ul>
+  </section>
+
+  <footer>
+    데이터: Canadian Institute for Cybersecurity, CIC-DDoS2019 · Mendeley Data 사본(Talukder &amp; Uddin, 2023, CC BY 4.0). 앱에는 라벨별 비율만 들어 있고 IP·시각·개인정보는 없습니다.<br>
+    만든 사람: 안은호 · <a href="../index.html">포트폴리오</a> · <a href="../assets/paper.pdf">논문 PDF</a>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.PPS_DATA;
+  var C = { hi: "#7E1840", mid: "#C93A6E", lo: "#EC8FB2" };
+  var state = { scen: "all", idx: 200 };
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (!D || !D.grid) {
+    document.querySelector(".wrap").insertAdjacentHTML("afterbegin",
+      '<p class="msg">데이터 파일(data.js)을 읽지 못했습니다. index.html과 data.js가 같은 폴더에 있는지 확인하세요.</p>');
+    return;
+  }
+  var G = D.grid;
+
+  function fmt(x) {
+    if (x >= 1000) return Math.round(x).toLocaleString("ko-KR");
+    if (x >= 10) return (Math.round(x * 10) / 10).toLocaleString("ko-KR");
+    return String(Math.round(x * 100) / 100);
+  }
+  function pct(v) { // v: 만분율
+    var p = v / 100;
+    if (p > 0 && p < 0.1) return "0.1% 미만";
+    return (Math.round(p * 10) / 10).toFixed(1) + "%";
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function sc() { return D.scenarios[state.scen]; }
+  function types() { return Object.keys(sc().types).sort(); }
+
+  // 입력 문자열 → 숫자. 실패하면 이유 문자열을 돌려준다.
+  function parseNum(raw, lo, hi, what) {
+    var s = String(raw == null ? "" : raw).trim().replace(/[,\s]/g, "").replace(/(pps|%)$/i, "");
+    if (s === "") return { err: what + "을 입력하세요." };
+    if (/^-/.test(s)) return { err: what + "은 0보다 큰 숫자로 넣어 주세요." };
+    if (!/^[0-9]*\.?[0-9]+(e[+-]?[0-9]+)?$/i.test(s)) return { err: "숫자만 넣어 주세요. 예) 1000 또는 1,000" };
+    var n = Number(s);
+    if (!isFinite(n)) return { err: "숫자가 너무 큽니다." };
+    if (n < lo || n > hi) return { err: what + "은 " + fmt(lo) + " ~ " + fmt(hi) + " 사이로 넣어 주세요." };
+    return { n: n };
+  }
+  function nearestIdx(t) {
+    var lt = Math.log10(t), best = 0, bd = Infinity;
+    for (var i = 0; i < G.length; i++) { var d = Math.abs(Math.log10(G[i]) - lt); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function colorFor(r) { return r >= 9500 ? C.hi : r >= 5000 ? C.mid : C.lo; }
+
+  function summary(i) {
+    var s = sc(), ts = types(), sum = 0, min = 10001, minName = "", ok = 0;
+    ts.forEach(function (k) { var r = s.types[k].recall[i]; sum += r; if (r < min) { min = r; minName = k; } if (r >= 9500) ok++; });
+    return { fpr: s.fpr[i], avg: sum / ts.length, min: min, minName: minName, ok: ok, n: ts.length };
+  }
+
+  function barsHTML(i) {
+    var s = sc(), bm = s.benign_median;
+    var rows = types().map(function (k) { return { k: k, r: s.types[k].recall[i], slow: s.types[k].median < bm }; })
+      .sort(function (a, b) { return b.r - a.r || (a.k < b.k ? -1 : 1); });
+    var h = '<div class="legend"><span><i style="background:' + C.hi + '"></i>95% 이상 잡음</span><span><i style="background:' + C.mid +
+      '"></i>50~95%</span><span><i style="background:' + C.lo + '"></i>절반도 못 잡음</span><span>* 흐름당 pps가 정상보다 낮은 유형</span><span>점선 = 95%</span></div><ul class="bars">';
+    rows.forEach(function (o) {
+      h += '<li><span class="nm" title="' + esc(o.k) + '">' + esc(o.k) + (o.slow ? "<small>*</small>" : "") + '</span>' +
+        '<span class="track" role="img" aria-label="' + esc(o.k) + " 탐지율 " + pct(o.r) + '"><span class="fill" style="width:' + (o.r / 100) + '%;background:' + colorFor(o.r) +
+        '"></span><span class="goal"></span></span><span class="v">' + pct(o.r) + '</span></li>';
+    });
+    return h + "</ul>";
+  }
+
+  function kpisHTML(m) {
+    return '<div class="kpis">' +
+      '<div class="kpi' + (m.fpr > 500 ? " warn" : "") + '"><div class="n">' + pct(m.fpr) + '</div><div class="l">정상 흐름 오탐률 (잘못 울림)</div></div>' +
+      '<div class="kpi"><div class="n">' + pct(m.avg) + '</div><div class="l">공격 유형 평균 탐지율</div></div>' +
+      '<div class="kpi' + (m.ok < m.n ? " warn" : "") + '"><div class="n">' + m.ok + " / " + m.n + '</div><div class="l">95% 이상 잡는 유형</div></div></div>';
+  }
+
+  function verdictHTML(m) {
+    var pass = m.fpr <= 500 && m.ok === m.n;
+    return '<p class="verdict">' + (pass ? "<b>논문 기준 통과</b>: 오탐 5% 이하, 모든 유형 95% 이상." :
+      "<b>논문 기준(오탐 5% 이하 + 모든 유형 95% 이상)을 못 넘습니다.</b> 가장 못 잡는 유형은 " + esc(m.minName) + " (" + pct(m.min) + ")입니다.") + "</p>";
+  }
+
+  // 작업 1
+  function render1() {
+    var i = state.idx, m = summary(i);
+    $("r1").value = i;
+    $("o1").innerHTML = '<p class="used">계산에 쓴 임계값: <b>' + fmt(G[i]) + ' pps</b> · 정상 흐름 ' + sc().benign_n.toLocaleString("ko-KR") + "개 기준</p>" +
+      kpisHTML(m) + verdictHTML(m) + barsHTML(i);
+  }
+  function go1(raw) {
+    var p = parseNum(raw, 0.01, 1e7, "임계값");
+    if (p.err) { $("m1").textContent = p.err + " (직전 결과를 그대로 보여 줍니다)"; return; }
+    $("m1").textContent = "";
+    state.idx = nearestIdx(p.n);
+    render1();
+  }
+
+  // 작업 2
+  function go2(raw) {
+    var p = parseNum(raw, 0, 100, "허용 오탐률");
+    if (p.err) { $("m2").textContent = p.err; return; }
+    $("m2").textContent = "";
+    var s = sc(), budget = p.n * 100, idx = -1;
+    for (var i = 0; i < G.length; i++) { if (s.fpr[i] <= budget) { idx = i; break; } }
+    if (idx < 0) {
+      $("o2").innerHTML = '<p class="verdict">0.01~1천만 pps 범위에서는 정상 오탐률을 ' + esc(p.n) + "% 이하로 낮추는 임계값이 없습니다. 이 데이터의 정상 흐름 중 " +
+        pct(s.fpr[G.length - 1]) + "는 1천만 pps에서도 경보가 울립니다.</p>";
+      return;
+    }
+    var m = summary(idx);
+    var missed = types().filter(function (k) { return s.types[k].recall[idx] < 5000; });
+    $("o2").innerHTML = '<p class="used">오탐 ' + esc(p.n) + '% 이하를 지키는 가장 낮은 임계값</p>' +
+      '<div class="kpis"><div class="kpi"><div class="n">' + fmt(G[idx]) + '</div><div class="l">pps 이상이면 경보</div></div>' +
+      '<div class="kpi"><div class="n">' + pct(m.fpr) + '</div><div class="l">이때 정상 오탐률</div></div>' +
+      '<div class="kpi' + (m.ok < m.n ? " warn" : "") + '"><div class="n">' + m.ok + " / " + m.n + '</div><div class="l">95% 이상 잡는 유형</div></div></div>' +
+      '<p class="verdict">이 값에서 절반도 못 잡는 유형 <b>' + missed.length + "개</b>" + (missed.length ? ": " + missed.map(esc).join(", ") : "") + "</p>" +
+      '<p><button type="button" class="btn" id="apply2">이 값으로 작업 1에서 자세히 보기</button></p>';
+    $("apply2").onclick = function () { state.idx = idx; $("t1").value = fmt(G[idx]); render1(); selectTab(1); };
+  }
+
+  // 작업 3
+  function fillSelect() {
+    var sel = $("s3"), cur = sel.value;
+    sel.innerHTML = types().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + " (" + sc().types[k].n.toLocaleString("ko-KR") + "개 흐름)</option>"; }).join("");
+    if (cur && sc().types[cur]) sel.value = cur; else sel.value = "Syn";
+  }
+  function go3() {
+    var s = sc(), k = $("s3").value, t = s.types[k];
+    if (!t) { $("m3").textContent = "목록에서 공격 유형을 골라 주세요."; return; }
+    $("m3").textContent = "";
+    var slow = t.median < s.benign_median;
+    var pos = function (v) { return Math.max(0, Math.min(100, (Math.log10(Math.max(v, 0.01)) + 2) / 9 * 100)); };
+    var note = slow ?
+      k + "의 흐름당 pps 중앙값(" + fmt(t.median) + ")은 정상(" + fmt(s.benign_median) + ")보다 <b>낮습니다</b>. 그래서 \"이 값보다 빠르면 경보\" 규칙으로 잡으려면 기준을 정상보다 낮춰야 하고, 정상 흐름 대부분이 함께 울립니다." :
+      k + "의 흐름당 pps 중앙값(" + fmt(t.median) + ")은 정상(" + fmt(s.benign_median) + ")보다 높지만, 정상 흐름에도 아주 빠른 흐름이 섞여 있어 95%를 잡으려면 정상 오탐이 " + pct(t.need_fpr) + " 생깁니다.";
+    $("o3").innerHTML =
+      '<div class="typecard"><div class="kpi"><div class="n">' + fmt(t.need_t) + ' pps</div><div class="l">' + "이 유형을 95% 잡는 데 필요한 임계값</div></div>" +
+      '<div class="kpi' + (t.need_fpr > 500 ? " warn" : "") + '"><div class="n">' + pct(t.need_fpr) + '</div><div class="l">그 임계값에서 정상 오탐률 ' + (t.need_fpr <= 500 ? "(5% 이하)" : "(5% 초과)") + "</div></div></div>" +
+      '<div class="compare" role="img" aria-label="흐름당 pps 중앙값 비교: ' + esc(k) + " " + fmt(t.median) + ", 정상 " + fmt(s.benign_median) + '">' +
+      '<div class="row"><span>정상 (Benign)</span><span class="track"><span class="dot" style="left:' + pos(s.benign_median) + '%;background:#8a8d93"></span></span><span>' + fmt(s.benign_median) + "</span></div>" +
+      '<div class="row"><span>' + esc(k) + '</span><span class="track"><span class="dot" style="left:' + pos(t.median) + '%;background:' + C.mid + '"></span></span><span>' + fmt(t.median) + "</span></div>" +
+      '<div class="ax"><div>중앙값 pps</div><div><span>0.01</span><span>1</span><span>100</span><span>1만</span><span>100만</span></div><div></div></div></div>' +
+      '<p class="verdict" style="margin-top:14px">' + note + "</p>";
+  }
+
+  // 탭
+  var tabs = [$("tab1"), $("tab2"), $("tab3")], panels = [$("p1"), $("p2"), $("p3")];
+  function selectTab(n) {
+    tabs.forEach(function (b, i) { b.setAttribute("aria-selected", String(i === n - 1)); panels[i].hidden = i !== n - 1; });
+    if (n === 2) go2($("f2").value);
+    if (n === 3) go3();
+  }
+  tabs.forEach(function (b, i) { b.addEventListener("click", function () { selectTab(i + 1); }); });
+
+  // 이벤트
+  $("t1go").addEventListener("click", function () { go1($("t1").value); });
+  $("t1").addEventListener("keydown", function (e) { if (e.key === "Enter") go1($("t1").value); });
+  $("r1").addEventListener("input", function () { state.idx = Number($("r1").value) || 0; $("t1").value = fmt(G[state.idx]); $("m1").textContent = ""; render1(); });
+  document.querySelectorAll("[data-t]").forEach(function (b) { b.addEventListener("click", function () { $("t1").value = b.textContent; go1(b.getAttribute("data-t")); }); });
+  $("f2go").addEventListener("click", function () { go2($("f2").value); });
+  $("f2").addEventListener("keydown", function (e) { if (e.key === "Enter") go2($("f2").value); });
+  document.querySelectorAll("[data-f]").forEach(function (b) { b.addEventListener("click", function () { $("f2").value = b.getAttribute("data-f"); go2(b.getAttribute("data-f")); }); });
+  $("s3").addEventListener("change", go3);
+  document.querySelectorAll("[data-scen]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.scen = b.getAttribute("data-scen");
+      document.querySelectorAll("[data-scen]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      fillSelect(); render1();
+      if (!panels[1].hidden) go2($("f2").value);
+      if (!panels[2].hidden) go3();
+    });
+  });
+
+  fillSelect();
+  go1($("t1").value);
+})();
+</script>
+</body>
+</html>
