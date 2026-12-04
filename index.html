@@ -8,108 +8,136 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root {
-    --ink: #1d1f21; --sub: #5b6065; --line: #e3e0da; --paper: #fbfaf7;
-    --accent: #b5452b; --soft: #f3efe7;
+    --ink: #111214; --sub: #4a4d53; --tint: #fff6f9;
+    --accent: #b8245a; --accent-soft: rgba(184,36,90,.10);
+    --b1: #ffb8d2; --b2: #ff86b0; --b3: #ffe4ee; --b4: #ffd6c2;
+    --radius: 28px;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); color: var(--ink);
-    font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    font-size: 17px; line-height: 1.8; word-break: keep-all; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; color: var(--ink); background: var(--tint); overflow-x: hidden;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 17px; line-height: 1.8; word-break: keep-all; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-underline-offset: 3px; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-  header.top { border-bottom: 1px solid var(--line); }
-  header.top .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; font-size: 14px; }
-  header.top nav a { margin-left: 18px; text-decoration: none; color: var(--sub); }
-  header.top nav a:hover { color: var(--ink); }
-  .hero { padding: 88px 0 64px; }
-  .hero .name { font-size: 15px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin: 0 0 18px; }
-  .hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.35; margin: 0 0 24px; font-weight: 800; letter-spacing: -0.02em; }
-  .hero .meta { color: var(--sub); margin: 0 0 28px; }
-  .hero .links a { display: inline-block; margin: 0 14px 10px 0; padding: 8px 14px; border: 1px solid var(--ink);
-    border-radius: 2px; text-decoration: none; font-size: 15px; }
-  .hero .links a.primary { background: var(--ink); color: var(--paper); }
-  section.block { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 13px; letter-spacing: .12em; color: var(--sub); font-weight: 700; margin: 0 0 28px; }
-  h3 { font-size: 22px; margin: 44px 0 6px; line-height: 1.4; }
-  h3:first-of-type { margin-top: 0; }
-  .when { display: block; font-size: 14px; color: var(--accent); font-weight: 700; margin-bottom: 14px; }
-  .story p { margin: 0 0 18px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent);
-    padding: 0 7px; margin-left: 4px; border-radius: 2px; vertical-align: 2px; line-height: 20px; }
-  .hardlink { background: var(--soft); border-left: 3px solid var(--accent); padding: 16px 20px; margin: 6px 0 22px; font-size: 15px; line-height: 1.7; }
-  .hardlink b { font-size: 15px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(70px); }
+  .bg i:nth-child(1) { width: 520px; height: 520px; background: var(--b1); top: -140px; left: -120px; opacity: .8; }
+  .bg i:nth-child(2) { width: 420px; height: 420px; background: var(--b2); top: 180px; right: -140px; opacity: .5; }
+  .bg i:nth-child(3) { width: 620px; height: 620px; background: var(--b3); bottom: -220px; left: 20%; opacity: .9; }
+  .bg i:nth-child(4) { width: 360px; height: 360px; background: var(--b4); top: 50%; left: -90px; opacity: .5; }
+  .glass { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.75);
+    backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 12px 40px rgba(60,20,35,.07); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255,255,255,.92); } }
+
+  nav.top { position: sticky; top: 14px; z-index: 5; margin: 14px auto 0; width: fit-content; max-width: calc(100% - 24px);
+    border-radius: 999px; padding: 6px 8px; display: flex; gap: 2px; align-items: center; font-size: 14px; }
+  nav.top b { padding: 0 12px 0 10px; }
+  nav.top a { padding: 10px 14px; border-radius: 999px; color: var(--sub); text-decoration: none; transition: background .2s, color .2s; }
+  nav.top a:hover { background: rgba(255,255,255,.8); color: var(--ink); }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  .hero { text-align: center; padding: 88px 0 64px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft);
+    padding: 6px 14px; border-radius: 999px; margin: 0 0 22px; }
+  .hero h1 { font-size: clamp(36px, 6.2vw, 66px); line-height: 1.14; letter-spacing: -0.035em; margin: 0 auto 20px; max-width: 840px; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .meta { font-size: 17px; color: var(--sub); margin: 0 0 30px; }
+  .hero .links a { display: inline-block; margin: 0 4px 10px; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; min-height: 44px; }
+  .hero .links a.primary { background: var(--accent); color: #fff; box-shadow: 0 8px 24px rgba(184,36,90,.22); }
+
+  section.block { border-radius: var(--radius); padding: 40px 44px; margin-bottom: 22px; }
+  h2 { font-size: 13px; letter-spacing: .1em; color: var(--accent); font-weight: 700; margin: 0 0 22px; }
+  .story-head { text-align: center; margin: 40px 0 22px; }
+  .story-head h2 { margin: 0 0 6px; }
+  .story-head p { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .chapter { border-radius: var(--radius); padding: 36px 44px; margin-bottom: 18px; }
+  .chapter .head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+  .chapter .step { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; color: rgba(184,36,90,.22); line-height: 1; }
+  .chapter h3 { font-size: 26px; letter-spacing: -0.02em; margin: 0; line-height: 1.35; }
+  .when { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 12px; border-radius: 999px; margin: 8px 0 16px; }
+  .chapter p { margin: 0 0 16px; color: #24262a; }
+  .chapter p:last-child { margin-bottom: 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: var(--accent);
+    padding: 1px 10px; margin-left: 4px; border-radius: 999px; vertical-align: 2px; line-height: 20px; }
+  .hardlink { background: rgba(255,240,246,.85); border: 1px solid rgba(184,36,90,.18); border-radius: 18px; padding: 16px 20px; margin: 4px 0 18px; font-size: 15px; line-height: 1.7; }
   .hardlink ul { margin: 6px 0 0; padding-left: 18px; }
   .src { color: var(--sub); font-size: 13px; }
   table.abil { width: 100%; border-collapse: collapse; font-size: 15px; }
-  table.abil th, table.abil td { text-align: left; vertical-align: top; padding: 14px 10px 14px 0; border-bottom: 1px solid var(--line); }
+  table.abil th, table.abil td { text-align: left; vertical-align: top; padding: 14px 12px 14px 0; border-bottom: 1px solid rgba(17,18,20,.08); }
   table.abil th { width: 110px; }
-  table.abil td.d { width: 120px; color: var(--accent); font-weight: 700; white-space: nowrap; }
-  dl.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin: 0; border-top: 1px solid var(--ink); }
-  dl.stats .stat { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); }
+  table.abil td.d { width: 150px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  dl.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0; }
+  dl.stats .stat { padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.85); }
   dl.stats dt { font-size: 14px; color: var(--sub); }
   dl.stats dd { margin: 0; }
-  dl.stats dd.num { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
-  dl.stats dd.src { font-size: 12.5px; color: var(--sub); line-height: 1.55; }
-  .note { font-size: 14px; color: var(--sub); }
-  section.ability h3 { font-size: 17px; margin: 26px 0 8px; }
+  dl.stats dd.num { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.35; order: -1; }
+  dl.stats dd.src { font-size: 12.5px; color: var(--sub); line-height: 1.55; margin-top: 6px; }
+  .note { font-size: 14px; color: var(--sub); margin: 14px 0 0; }
+  section.ability h3 { font-size: 17px; margin: 22px 0 6px; }
   section.ability ul { margin: 0; padding-left: 0; list-style: none; }
-  section.ability li { padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  section.ability li { padding: 12px 0; border-bottom: 1px solid rgba(17,18,20,.07); font-size: 15px; }
   section.ability time { font-weight: 700; color: var(--accent); margin-right: 6px; font-size: 14px; }
   section.ability q { quotes: "“" "”"; }
   section.ability .src { display: block; }
-  .work { display: grid; grid-template-columns: 1fr; gap: 0; }
-  .work article { padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .work article { padding: 8px 0 0; }
   .work .kind { font-size: 13px; color: var(--accent); font-weight: 700; }
-  .work h4 { font-size: 20px; margin: 4px 0 10px; line-height: 1.45; }
-  .work .figs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0; font-size: 14px; color: var(--sub); }
-  .work .figs b { display: block; font-size: 22px; color: var(--ink); }
-  .work.empty article { border: 1px dashed #c9c4ba; padding: 24px; margin-top: 16px; color: var(--sub); }
-  .docs a { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .docs a span { color: var(--sub); font-size: 14px; margin-left: 8px; }
-  footer { padding: 48px 0 72px; border-top: 1px solid var(--ink); font-size: 14px; color: var(--sub); }
-  @media (max-width: 560px) {
+  .work h4 { font-size: 21px; margin: 4px 0 10px; line-height: 1.45; letter-spacing: -0.01em; }
+  .work .figs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; font-size: 13px; color: var(--sub); }
+  .work .figs span { background: rgba(255,255,255,.7); border-radius: 16px; padding: 12px 14px; }
+  .work .figs b { display: block; font-size: 22px; color: var(--ink); letter-spacing: -0.02em; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .work.empty article { border: 1.5px dashed rgba(184,36,90,.35); border-radius: 20px; padding: 22px 24px; margin-top: 22px; color: var(--sub); }
+  .docs a { display: flex; justify-content: space-between; padding: 16px 4px; border-bottom: 1px solid rgba(17,18,20,.08); text-decoration: none; font-weight: 600; }
+  .docs a:last-child { border-bottom: 0; }
+  .docs a span { color: var(--accent); font-size: 14px; }
+  footer { padding: 28px 0 64px; font-size: 14px; color: var(--sub); text-align: center; }
+  @media (max-width: 640px) {
     body { font-size: 16px; }
-    header.top nav a { margin-left: 10px; }
-    dl.stats { grid-template-columns: 1fr; }
-    table.abil th { width: 80px; } table.abil td.d { white-space: normal; width: 90px; }
+    nav.top b { display: none; } nav.top a { padding: 10px 11px; }
+    section.block, .chapter { padding: 28px 22px; border-radius: 22px; }
+    dl.stats, .work .figs { grid-template-columns: 1fr 1fr; }
+    table.abil th { width: 76px; } table.abil td.d { white-space: normal; width: 96px; }
   }
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <strong>안은호</strong>
-  <nav><a href="#story">이야기</a><a href="#numbers">수치</a><a href="#works">대표작</a><a href="#docs">이력서</a></nav>
-</div></header>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav class="top glass" aria-label="주요 메뉴"><b>안은호</b><a href="#story">이야기</a><a href="#numbers">수치</a><a href="#works">대표작</a><a href="#docs">이력서</a></nav>
 
 <main class="wrap">
   <section class="hero">
-    <p class="name">안은호 · AHN EUNHO</p>
-    <h1>하기 싫은 날에도 계획을 지키기 위해 자리에 앉는 사람</h1>
-    <p class="meta">IDC 트래픽 관제 2년 3개월 · SKT ALEPH 네트워크 보안 과정(2026.09~) · 문과 출신 비전공자</p>
+    <p class="eyebrow">안은호 · IDC 트래픽 관제 2년 3개월 · 네트워크 보안</p>
+    <h1>하기 싫은 날에도<br>계획을 지키기 위해 <em>자리에 앉는 사람</em></h1>
+    <p class="meta">SKT ALEPH 네트워크 보안 과정(2026.09~) · 문과 출신 비전공자</p>
     <p class="links">
       <a class="primary" href="#story">3분 이야기 읽기</a>
-      <a href="#numbers">13주 수치</a>
-      <a href="#works">대표작</a>
-      <a href="docs/resume.pdf">이력서 PDF</a>
-      <a href="mailto:ddho0216@gmail.com">ddho0216@gmail.com</a>
+      <a class="glass" href="#numbers">13주 수치</a>
+      <a class="glass" href="docs/resume.pdf">이력서 PDF</a>
+      <a class="glass" href="mailto:ddho0216@gmail.com">ddho0216@gmail.com</a>
     </p>
   </section>
 
-  <section class="block story" id="story">
-    <h2>이야기 · 쪼개 보면 별일 아니다</h2>
-
-    <h3>걸어서 사십 분</h3>
-    <span class="when">2022년 3월, 서울 용산 · 고난</span>
+  <section class="story" id="story">
+    <div class="story-head"><h2>이야기</h2><p>쪼개 보면 별일 아니다</p></div>
+    <article class="chapter glass">
+      <div class="head"><span class="step">01</span><h3>걸어서 사십 분</h3></div>
+      <span class="when">2022년 3월, 서울 용산 · 고난</span>
     <p>2022년 2월 말, 문과 출신인 저는 IT를 배우려고 나주에서 서울 용산의 직업훈련 과정으로 올라왔습니다. 평일에는 수업을 듣고 주말에는 카페 아르바이트를 하면서 잠이 네다섯 시간으로 줄었습니다. 상경 2주째 토요일, 코로나 확진 판정을 받았습니다. 기숙사에는 남을 수 없었고, 확진자라 버스도 택시도 탈 수 없었습니다. 병원에서 기숙사까지 사십 분을 걸으며 길 한복판에서 소리 내어 울었습니다. 짐을 싸던 중 자리가 났다는 전화를 받았고, 부모님께 알리니 두 분은 이미 나주에서 천안까지 올라와 계셨습니다. 그날 밤 구급차에 실려 용인의 치료 시설로 옮겨졌고, 그곳에서 일주일을 보냈습니다.</p>
 
-    <h3>하나씩 오면 감당할 수 있다</h3>
-    <span class="when">2022년 3월 퇴소 → 2022년 12월 19일 첫 출근 · 다시 일어선 날</span>
+    </article>
+    <article class="chapter glass">
+      <div class="head"><span class="step">02</span><h3>하나씩 오면 감당할 수 있다</h3></div>
+      <span class="when">2022년 3월 퇴소 → 2022년 12월 19일 첫 출근 · 다시 일어선 날</span>
     <p>퇴소하는 날 택시비로 십만 원 가까이 내고 학교로 돌아와서야 알았습니다. 취업, 건강, 돈, 공부가 한꺼번에 와서 무거웠을 뿐, 하나씩 떼어 보면 모두 감당할 수 있는 크기였습니다.</p>
     <p>그해 12월 19일, IDC 관제센터에 첫 출근했습니다. 그날 저녁 돈까스가 없는 분식집에서 “돈이 없어서 돈까스 하나 못 사 먹는다”며 저를 불쌍히 여기다가 그냥 나왔습니다. 그 겨울, 자기연민은 아무것도 바꾸지 못한다는 것을 깨달았습니다. 그 뒤로는 그런 마음이 올라올 때마다 “그래서 지금 할 수 있는 일은 뭐지?”라고 묻습니다. <span class="tag">자기조절력</span> 그렇게 2년 3개월 동안 회선 그래프를 지켜보고, 새벽에 몰려온 DDoS 공격을 차단하며 일했습니다. 2025년, 같은 일이 반복되는 날들 속에서 새로운 자극이 필요하다고 느껴 퇴사하고 호주로 떠났습니다.</p>
 
-    <h3>더 나아진 지금</h3>
-    <span class="when">2026년 9월 8일 ~ 지금, 대전 · 현재</span>
+    </article>
+    <article class="chapter glass">
+      <div class="head"><span class="step">03</span><h3>더 나아진 지금</h3></div>
+      <span class="when">2026년 9월 8일 ~ 지금, 대전 · 현재</span>
     <p>1년의 호주 워킹홀리데이를 마치고, 2026년 9월 8일 SKT ALEPH 네트워크 보안 과정을 시작했습니다. 10월 22일 밤에는 이해되지 않는 코드를 붙잡고 있다가 포기하고 싶은 마음이 40퍼센트쯤 됐습니다. 예전처럼 밤을 새워 버티지 않고, 안 되는 것을 받아들인 뒤 잠을 잤습니다. 다음 날 아침 기록에 “포기하지말자”라고 적고 다시 자리에 앉았습니다.</p>
 <!-- AUTO:HARDLINK -->
 <div class="hardlink"><b>이 장면을 숫자로 보면</b><ul>
@@ -120,9 +148,10 @@
     <p>10월 26일에는 정보처리기사 불합격 결과를 받았습니다. 좌절하는 대신 그날 바로 다음 시험을 준비했고, 11월 3일 네트워크관리사 2급 필기 합격 소식을 기록했습니다. <span class="tag">자기동기력</span></p>
     <p>11월 25일, 앞 기수 수료생이 찾아온 질의 시간에 제가 질문을 이어 갔습니다. 한 동료는 “나도 모르게 내가 궁금했던 점을 물어봐 주셔서 감사하다”고 적었습니다. 다음 날 피어러닝에서는 동료의 과제를 몇십 분 동안 같이 보며 피드백했고, 그 동료는 사소한 피드백까지 메모하며 반영하겠다고 답했습니다. <span class="tag">대인관계력</span></p>
     <p>위기는 지금도 한꺼번에 오는 것처럼 보입니다. 다만 이제는 하나씩 쪼개 보고, 오늘 할 일부터 합니다. 아는 것을 혼자 쥐고 있지 않고 팀에 나누면서, 막히는 날에도 끝까지 해내는 동료가 되겠습니다.</p>
+    </article>
   </section>
 
-  <section class="block">
+  <section class="block glass">
     <h2>세 가지 능력이 드러난 장면</h2>
     <table class="abil">
       <tr><th>자기조절력</th><td class="d">2022년 겨울</td><td>첫 출근 날 분식집에서 자기연민에 빠졌다가, 그 겨울 “지금 할 수 있는 일은 뭐지?”로 질문을 바꿈</td></tr>
@@ -135,7 +164,7 @@
     <p class="src">출처: 2026년 장면은 리추얼 기록·내 출석 기록, 2022년 장면은 자전적 소설 원고(과제 11) 중 원문에 있던 사건.</p>
   </section>
 
-  <section class="block" id="numbers">
+  <section class="block glass" id="numbers">
     <h2>13주 기록 · 숫자로 보기</h2>
 <!-- AUTO:STATS -->
 <dl class="stats">
@@ -151,7 +180,7 @@
 <!-- /AUTO:STATS -->
   </section>
 
-  <section class="block">
+  <section class="block glass">
     <h2>기록 속 문장 · 내가 고른 근거</h2>
     <p class="note">자동 갱신 프로그램이 리추얼 기록에서 능력별 후보를 뽑고, 제가 승인한 문장만 여기에 실립니다.</p>
 <!-- AUTO:EVIDENCE -->
@@ -170,7 +199,7 @@
 <!-- /AUTO:EVIDENCE -->
   </section>
 
-  <section class="block" id="works">
+  <section class="block glass" id="works">
     <h2>대표작</h2>
     <div class="work">
       <article>
@@ -183,7 +212,7 @@
           <span><b>24.2%</b>1,000 pps 기준 정상 오탐률</span>
           <span><b>0.6%</b>가장 낮은 유형의 탐지율</span>
         </div>
-        <p><a href="assets/paper.pdf">논문 PDF 열기</a> <span class="src">· 데이터: CIC-DDoS2019 Mendeley 사본(CC BY 4.0)</span></p>
+        <p><a class="btn" href="assets/paper.pdf">논문 PDF 열기</a> <span class="src">· 데이터: CIC-DDoS2019 Mendeley 사본(CC BY 4.0)</span></p>
       </article>
     </div>
     <div class="work empty">
@@ -195,7 +224,7 @@
     </div>
   </section>
 
-  <section class="block docs" id="docs">
+  <section class="block glass docs" id="docs">
     <h2>지원 문서</h2>
     <a href="docs/resume.pdf">이력서 <span>PDF</span></a>
     <a href="docs/cover-letter.pdf">자기소개서 <span>PDF</span></a>
