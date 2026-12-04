@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안은호 · 위기를 하나씩 쪼개 끝까지 하는 사람</title>
+<meta name="description" content="IDC 트래픽 관제 2년 3개월, 네트워크 보안을 공부하는 안은호의 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink: #1d1f21; --sub: #5b6065; --line: #e3e0da; --paper: #fbfaf7;
+    --accent: #b5452b; --soft: #f3efe7;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 17px; line-height: 1.8; word-break: keep-all; }
+  a { color: inherit; text-underline-offset: 3px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; font-size: 14px; }
+  header.top nav a { margin-left: 18px; text-decoration: none; color: var(--sub); }
+  header.top nav a:hover { color: var(--ink); }
+  .hero { padding: 88px 0 64px; }
+  .hero .name { font-size: 15px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin: 0 0 18px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.35; margin: 0 0 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero .meta { color: var(--sub); margin: 0 0 28px; }
+  .hero .links a { display: inline-block; margin: 0 14px 10px 0; padding: 8px 14px; border: 1px solid var(--ink);
+    border-radius: 2px; text-decoration: none; font-size: 15px; }
+  .hero .links a.primary { background: var(--ink); color: var(--paper); }
+  section.block { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 13px; letter-spacing: .12em; color: var(--sub); font-weight: 700; margin: 0 0 28px; }
+  h3 { font-size: 22px; margin: 44px 0 6px; line-height: 1.4; }
+  h3:first-of-type { margin-top: 0; }
+  .when { display: block; font-size: 14px; color: var(--accent); font-weight: 700; margin-bottom: 14px; }
+  .story p { margin: 0 0 18px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent);
+    padding: 0 7px; margin-left: 4px; border-radius: 2px; vertical-align: 2px; line-height: 20px; }
+  .hardlink { background: var(--soft); border-left: 3px solid var(--accent); padding: 16px 20px; margin: 6px 0 22px; font-size: 15px; line-height: 1.7; }
+  .hardlink b { font-size: 15px; }
+  .hardlink ul { margin: 6px 0 0; padding-left: 18px; }
+  .src { color: var(--sub); font-size: 13px; }
+  table.abil { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.abil th, table.abil td { text-align: left; vertical-align: top; padding: 14px 10px 14px 0; border-bottom: 1px solid var(--line); }
+  table.abil th { width: 110px; }
+  table.abil td.d { width: 120px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  dl.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; margin: 0; border-top: 1px solid var(--ink); }
+  dl.stats .stat { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--line); }
+  dl.stats dt { font-size: 14px; color: var(--sub); }
+  dl.stats dd { margin: 0; }
+  dl.stats dd.num { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
+  dl.stats dd.src { font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+  .note { font-size: 14px; color: var(--sub); }
+  section.ability h3 { font-size: 17px; margin: 26px 0 8px; }
+  section.ability ul { margin: 0; padding-left: 0; list-style: none; }
+  section.ability li { padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  section.ability time { font-weight: 700; color: var(--accent); margin-right: 6px; font-size: 14px; }
+  section.ability q { quotes: "“" "”"; }
+  section.ability .src { display: block; }
+  .work { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .work article { padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .work .kind { font-size: 13px; color: var(--accent); font-weight: 700; }
+  .work h4 { font-size: 20px; margin: 4px 0 10px; line-height: 1.45; }
+  .work .figs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0; font-size: 14px; color: var(--sub); }
+  .work .figs b { display: block; font-size: 22px; color: var(--ink); }
+  .work.empty article { border: 1px dashed #c9c4ba; padding: 24px; margin-top: 16px; color: var(--sub); }
+  .docs a { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .docs a span { color: var(--sub); font-size: 14px; margin-left: 8px; }
+  footer { padding: 48px 0 72px; border-top: 1px solid var(--ink); font-size: 14px; color: var(--sub); }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    header.top nav a { margin-left: 10px; }
+    dl.stats { grid-template-columns: 1fr; }
+    table.abil th { width: 80px; } table.abil td.d { white-space: normal; width: 90px; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <strong>안은호</strong>
+  <nav><a href="#story">이야기</a><a href="#numbers">수치</a><a href="#works">대표작</a><a href="#docs">이력서</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="name">안은호 · AHN EUNHO</p>
+    <h1>하기 싫은 날에도 계획을 지키기 위해 자리에 앉는 사람</h1>
+    <p class="meta">IDC 트래픽 관제 2년 3개월 · SKT ALEPH 네트워크 보안 과정(2026.09~) · 문과 출신 비전공자</p>
+    <p class="links">
+      <a class="primary" href="#story">3분 이야기 읽기</a>
+      <a href="#numbers">13주 수치</a>
+      <a href="#works">대표작</a>
+      <a href="docs/resume.pdf">이력서 PDF</a>
+      <a href="mailto:ddho0216@gmail.com">ddho0216@gmail.com</a>
+    </p>
+  </section>
+
+  <section class="block story" id="story">
+    <h2>이야기 · 쪼개 보면 별일 아니다</h2>
+
+    <h3>걸어서 사십 분</h3>
+    <span class="when">2022년 3월, 서울 용산 · 고난</span>
+    <p>2022년 2월 말, 문과 출신인 저는 IT를 배우려고 나주에서 서울 용산의 직업훈련 과정으로 올라왔습니다. 평일에는 수업을 듣고 주말에는 카페 아르바이트를 하면서 잠이 네다섯 시간으로 줄었습니다. 상경 2주째 토요일, 코로나 확진 판정을 받았습니다. 기숙사에는 남을 수 없었고, 확진자라 버스도 택시도 탈 수 없었습니다. 병원에서 기숙사까지 사십 분을 걸으며 길 한복판에서 소리 내어 울었습니다. 짐을 싸던 중 자리가 났다는 전화를 받았고, 부모님께 알리니 두 분은 이미 나주에서 천안까지 올라와 계셨습니다. 그날 밤 구급차에 실려 용인의 치료 시설로 옮겨졌고, 그곳에서 일주일을 보냈습니다.</p>
+
+    <h3>하나씩 오면 감당할 수 있다</h3>
+    <span class="when">2022년 3월 퇴소 → 2022년 12월 19일 첫 출근 · 다시 일어선 날</span>
+    <p>퇴소하는 날 택시비로 십만 원 가까이 내고 학교로 돌아와서야 알았습니다. 취업, 건강, 돈, 공부가 한꺼번에 와서 무거웠을 뿐, 하나씩 떼어 보면 모두 감당할 수 있는 크기였습니다.</p>
+    <p>그해 12월 19일, IDC 관제센터에 첫 출근했습니다. 그날 저녁 돈까스가 없는 분식집에서 “돈이 없어서 돈까스 하나 못 사 먹는다”며 저를 불쌍히 여기다가 그냥 나왔습니다. 그 겨울, 자기연민은 아무것도 바꾸지 못한다는 것을 깨달았습니다. 그 뒤로는 그런 마음이 올라올 때마다 “그래서 지금 할 수 있는 일은 뭐지?”라고 묻습니다. <span class="tag">자기조절력</span> 그렇게 2년 3개월 동안 회선 그래프를 지켜보고, 새벽에 몰려온 DDoS 공격을 차단하며 일했습니다. 2025년, 같은 일이 반복되는 날들 속에서 새로운 자극이 필요하다고 느껴 퇴사하고 호주로 떠났습니다.</p>
+
+    <h3>더 나아진 지금</h3>
+    <span class="when">2026년 9월 8일 ~ 지금, 대전 · 현재</span>
+    <p>1년의 호주 워킹홀리데이를 마치고, 2026년 9월 8일 SKT ALEPH 네트워크 보안 과정을 시작했습니다. 10월 22일 밤에는 이해되지 않는 코드를 붙잡고 있다가 포기하고 싶은 마음이 40퍼센트쯤 됐습니다. 예전처럼 밤을 새워 버티지 않고, 안 되는 것을 받아들인 뒤 잠을 잤습니다. 다음 날 아침 기록에 “포기하지말자”라고 적고 다시 자리에 앉았습니다.</p>
+<!-- AUTO:HARDLINK -->
+<div class="hardlink"><b>이 장면을 숫자로 보면</b><ul>
+<li>포기하고 싶던 그 주(10/19~10/23) 훈련일 5일 중 5일 출석, 입실 08:57 · 09:04 · 08:51 · 09:06 · 09:03 <span class="src">출처: 내 출석 기록</span></li>
+<li>13주 동안 강점 행동을 다 실천하지 못한 날 9번 중 7번은 다음 기록일에 다시 “실천했다” (11/11 “못 했다” → 11/12 “실천했다”) <span class="src">출처: 리추얼 기록 [마무리] 강점 행동</span></li>
+</ul></div>
+<!-- /AUTO:HARDLINK -->
+    <p>10월 26일에는 정보처리기사 불합격 결과를 받았습니다. 좌절하는 대신 그날 바로 다음 시험을 준비했고, 11월 3일 네트워크관리사 2급 필기 합격 소식을 기록했습니다. <span class="tag">자기동기력</span></p>
+    <p>11월 25일, 앞 기수 수료생이 찾아온 질의 시간에 제가 질문을 이어 갔습니다. 한 동료는 “나도 모르게 내가 궁금했던 점을 물어봐 주셔서 감사하다”고 적었습니다. 다음 날 피어러닝에서는 동료의 과제를 몇십 분 동안 같이 보며 피드백했고, 그 동료는 사소한 피드백까지 메모하며 반영하겠다고 답했습니다. <span class="tag">대인관계력</span></p>
+    <p>위기는 지금도 한꺼번에 오는 것처럼 보입니다. 다만 이제는 하나씩 쪼개 보고, 오늘 할 일부터 합니다. 아는 것을 혼자 쥐고 있지 않고 팀에 나누면서, 막히는 날에도 끝까지 해내는 동료가 되겠습니다.</p>
+  </section>
+
+  <section class="block">
+    <h2>세 가지 능력이 드러난 장면</h2>
+    <table class="abil">
+      <tr><th>자기조절력</th><td class="d">2022년 겨울</td><td>첫 출근 날 분식집에서 자기연민에 빠졌다가, 그 겨울 “지금 할 수 있는 일은 뭐지?”로 질문을 바꿈</td></tr>
+      <tr><th></th><td class="d">2026.10.22~23</td><td>포기하고 싶던 밤에 밤샘 대신 잠을 택하고, 다음 날 아침 “포기하지말자”라고 적은 뒤 9시 3분에 입실</td></tr>
+      <tr><th>대인관계력</th><td class="d">2026.11.25</td><td>질의 시간에 질문을 이어 가 다른 동료의 궁금증까지 풀어 줌. 동료가 감사 기록을 남김</td></tr>
+      <tr><th></th><td class="d">2026.11.26</td><td>피어러닝에서 동료의 과제를 몇십 분 동안 같이 보며 피드백. 동료가 “사소한 피드백도 메모해 반영하겠다”고 답함</td></tr>
+      <tr><th>자기동기력</th><td class="d">2026.10.14</td><td>새벽 2시에 집에 도착하고도 8시 58분에 입실. “여기서 더 미루면 큰일나잖아요”라고 기록</td></tr>
+      <tr><th></th><td class="d">2026.10.26 → 11.03</td><td>정보처리기사 불합격 당일 다음 시험 준비 시작, 8일 뒤 네트워크관리사 2급 필기 합격</td></tr>
+    </table>
+    <p class="src">출처: 2026년 장면은 리추얼 기록·내 출석 기록, 2022년 장면은 자전적 소설 원고(과제 11) 중 원문에 있던 사건.</p>
+  </section>
+
+  <section class="block" id="numbers">
+    <h2>13주 기록 · 숫자로 보기</h2>
+<!-- AUTO:STATS -->
+<dl class="stats">
+  <div class="stat"><dt>출석률</dt><dd class="num">96.7%</dd><dd class="src">출처: 내 출석 기록 훈련일 60일 중 출석 인정 58일. 지각 3회(10-12, 10-13, 11-05)는 규정상 결석 1일로 환산, 12-04 입실 확인 전</dd></div>
+  <div class="stat"><dt>핵심 과제 마스터 승인</dt><dd class="num">11 / 11개</dd><dd class="src">출처: 내 제출 현황 (과정 진행 화면 기준)</dd></div>
+  <div class="stat"><dt>리추얼을 기록한 주</dt><dd class="num">13 / 13주</dd><dd class="src">출처: 리추얼 기록 2026-09-08 ~ 2026-12-04, 기록한 날 65일</dd></div>
+  <div class="stat"><dt>마무리에서 &quot;강점 행동을 실천했다&quot;고 적은 날</dt><dd class="num">54 / 63일</dd><dd class="src">출처: 리추얼 기록 [마무리] 강점 행동 (일부 실천 8일, 못 함 1일)</dd></div>
+  <div class="stat"><dt>실천하지 못한 날 다음 기록일에 다시 &quot;실천했다&quot;</dt><dd class="num">7 / 9번</dd><dd class="src">출처: 리추얼 기록 [마무리] 강점 행동, 날짜 순서로 비교</dd></div>
+  <div class="stat"><dt>아침 호흡 평균 (1~2주 → 12~13주)</dt><dd class="num">0.32분 → 2.83분</dd><dd class="src">출처: 리추얼 기록 [아침] 호흡</dd></div>
+  <div class="stat"><dt>동료가 말해 준 내 장점</dt><dd class="num">110개</dd><dd class="src">출처: 리추얼 기록 [아침] 동료가 말해 준 내 장점 (가림 처리된 칸 제외)</dd></div>
+</dl>
+<p class="note">늦게 작성한 기록 2일(2026-10-20, 2026-11-06)도 숨기지 않고 그대로 셌습니다.</p>
+<!-- /AUTO:STATS -->
+  </section>
+
+  <section class="block">
+    <h2>기록 속 문장 · 내가 고른 근거</h2>
+    <p class="note">자동 갱신 프로그램이 리추얼 기록에서 능력별 후보를 뽑고, 제가 승인한 문장만 여기에 실립니다.</p>
+<!-- AUTO:EVIDENCE -->
+<section class="ability"><h3>자기조절력</h3><ul>
+  <li><time datetime="2026-09-15">2026-09-15</time> <q>어제 밥 먹고 올라가서 솔직히 공부하기 싫고 걍 누워있고 싶었는데 그러지 않고 컴퓨터 앞에 잠시라도 앉아서 공부하고 생각을 정리하는 시간을 가졌다 그리고 계획짜는 시간도 가졌다</q> <span class="src">출처: 리추얼 기록 2026-09-15 [아침] 강점이 드러난 일화</span></li>
+  <li><time datetime="2026-11-12">2026-11-12</time> <q>회피해서 내 마음이 괜찮아진다면 그것도 나를 아낀 거라고 생각한다</q> <span class="src">출처: 리추얼 기록 2026-11-12 [아침] 그 결과·알게 된 점</span></li>
+</ul></section>
+<section class="ability"><h3>대인관계력</h3><ul>
+  <li><time datetime="2026-11-18">2026-11-18</time> <q>내가 알고 있는 정보를 경쟁률이 오른다고 주저하지 않고 나누었다! 나누었을 때 내가 안 되면 내가 될 게 아니었다고 생각하려고 한다</q> <span class="src">출처: 리추얼 기록 2026-11-18 [마무리] 강점을 위해 노력하고 생각한 것</span></li>
+  <li><time datetime="2026-12-01">2026-12-01</time> <q>질문이나 이야기를 편하게 꺼낼 수 있게 분위기를 잘 조절하신다</q> <span class="src">출처: 리추얼 기록 2026-12-01 [아침] 동료 2가 말해 준 내 장점</span></li>
+</ul></section>
+<section class="ability"><h3>자기동기력</h3><ul>
+  <li><time datetime="2026-09-08">2026-09-08</time> <q>내가 공부를 잘 못하는 사람이라고 생각했는데 생각보다 끈기도 있고 집요한 사람이었다</q> <span class="src">출처: 리추얼 기록 2026-09-08 [아침] 그 결과·알게 된 점</span></li>
+  <li><time datetime="2026-10-02">2026-10-02</time> <q>의자에 앉으면 오래걸린다고 할지라도 목표한 바는 해내는 것! 어제 저녁에 공부 진짜 진짜 안 돼서 평소보다 일찍 일어나기는 했지만 그래도 할만큼은 했다</q> <span class="src">출처: 리추얼 기록 2026-10-02 [아침] 강점이 드러난 일화</span></li>
+</ul></section>
+<!-- /AUTO:EVIDENCE -->
+  </section>
+
+  <section class="block" id="works">
+    <h2>대표작</h2>
+    <div class="work">
+      <article>
+        <div class="kind">논문 · 과제 10 · 2026.11.30</div>
+        <h4>CIC-DDoS2019 흐름 데이터에서 고정 pps 임계값의 탐지 한계: 공격 유형별 Flow Packets/s 분석 (탐색적 연구)</h4>
+        <p>관제 현장에서 쓰던 “pps가 기준을 넘으면 경보” 규칙 하나로 모든 DDoS 유형을 잡을 수 있는지 공개 데이터로 검증했습니다. 정상 오탐률 5% 이하에서 모든 유형을 95% 이상 탐지하는 단일 임계값은 없었습니다.</p>
+        <div class="figs">
+          <span><b>431,371</b>분석한 흐름</span>
+          <span><b>17</b>공격 유형</span>
+          <span><b>24.2%</b>1,000 pps 기준 정상 오탐률</span>
+          <span><b>0.6%</b>가장 낮은 유형의 탐지율</span>
+        </div>
+        <p><a href="assets/paper.pdf">논문 PDF 열기</a> <span class="src">· 데이터: CIC-DDoS2019 Mendeley 사본(CC BY 4.0)</span></p>
+      </article>
+    </div>
+    <div class="work empty">
+      <article>
+        <div class="kind">앱 · 과제 13 (마지막 B)</div>
+        <h4>앱 자리</h4>
+        <p>13번 과제를 마친 뒤 이 자리에 앱을 올립니다. 예정: 2026년 12월 과정 종료 전.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block docs" id="docs">
+    <h2>지원 문서</h2>
+    <a href="docs/resume.pdf">이력서 <span>PDF</span></a>
+    <a href="docs/cover-letter.pdf">자기소개서 <span>PDF</span></a>
+    <a href="docs/career.pdf">경력기술서 <span>PDF</span></a>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>연락: <a href="mailto:ddho0216@gmail.com">ddho0216@gmail.com</a></p>
+<!-- AUTO:FOOTER -->
+<p>수치 기준: 리추얼 기록 2026-09-08 ~ 2026-12-04 · 내 출석 기록 · 내 제출 현황. 이 페이지의 숫자와 “기록 속 문장”은 자동 갱신 프로그램(update.py)이 입력 파일에서 다시 만듭니다.</p>
+<!-- /AUTO:FOOTER -->
+  <p>이야기 속 다른 사람은 실명 대신 호칭으로만 적었습니다.</p>
+</div></footer>
+</body>
+</html>
