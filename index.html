@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>document.documentElement.classList.add("js")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>안은호 · 위기를 하나씩 쪼개 끝까지 하는 사람</title>
@@ -94,12 +95,62 @@
   .docs a:last-child { border-bottom: 0; }
   .docs a span { color: var(--accent); font-size: 14px; }
   footer { padding: 28px 0 64px; font-size: 14px; color: var(--sub); text-align: center; }
+
+  /* 차트 */
+  .charts { display: grid; gap: 16px; margin-top: 22px; }
+  .chartbox { margin: 0; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.85); border-radius: 20px; padding: 20px 22px 14px; position: relative; }
+  .chartbox figcaption b { display: block; font-size: 16px; }
+  .chartbox figcaption .src { display: block; margin-bottom: 8px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--sub); margin-bottom: 4px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart .grid { stroke: rgba(17,18,20,.08); stroke-width: 1; }
+  svg.chart .axis { stroke: rgba(17,18,20,.25); stroke-width: 1; }
+  svg.chart .tick { font-size: 11px; fill: var(--sub); }
+  svg.chart .anno, svg.chart .val { font-size: 12px; font-weight: 700; fill: var(--ink); }
+  svg.chart .hit { fill: transparent; }
+  svg.chart .bar, svg.chart .pt { cursor: default; outline: none; }
+  svg.chart .bar:hover path, svg.chart .bar:hover rect:not(.hit), svg.chart .bar:focus path, svg.chart .bar:focus rect:not(.hit) { filter: brightness(1.15); }
+  svg.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  svg.chart .area { opacity: .1; }
+  svg.chart .pt circle { stroke: #fff; stroke-width: 2; }
+  svg.chart .cross { stroke: rgba(17,18,20,.3); stroke-width: 1; opacity: 0; }
+  svg.chart .pt:hover .cross, svg.chart .pt:focus .cross { opacity: 1; }
+  .tip { position: absolute; pointer-events: none; background: rgba(17,18,20,.88); color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; transform: translate(-50%, -115%); opacity: 0; transition: opacity .12s; }
+  .tip.on { opacity: 1; }
+  details.tv { margin-top: 8px; font-size: 13px; color: var(--sub); }
+  details.tv summary { cursor: pointer; padding: 6px 0; }
+  details.tv table { border-collapse: collapse; margin-top: 6px; }
+  details.tv td, details.tv th { padding: 3px 12px 3px 0; text-align: left; border-bottom: 1px solid rgba(17,18,20,.06); }
+
+  /* 애니메이션: 스크립트가 켜졌을 때만 숨겼다가 보여 줌 */
+  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .hero > * { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+  .js .hero > *:nth-child(2) { animation-delay: .08s; } .js .hero > *:nth-child(3) { animation-delay: .16s; } .js .hero > *:nth-child(4) { animation-delay: .24s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .js .bg i { animation: drift 18s ease-in-out infinite alternate; }
+  .js .bg i:nth-child(2) { animation-duration: 22s; } .js .bg i:nth-child(3) { animation-duration: 26s; }
+  @keyframes drift { to { transform: translate(40px, 30px) scale(1.06); } }
+  .js .chartbox .bar path, .js .chartbox .bar rect:not(.hit) { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i) * 45ms); }
+  .js .chartbox.in .bar path, .js .chartbox.in .bar rect:not(.hit) { transform: scaleY(1); }
+  .js .chartbox .line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease; }
+  .js .chartbox.in .line { stroke-dashoffset: 0; }
+  .js .chartbox .area, .js .chartbox .pt circle { opacity: 0; transition: opacity .6s ease .9s; }
+  .js .chartbox.in .area { opacity: .1; } .js .chartbox.in .pt circle { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal, .js .hero > *, .js .bg i, .js .chartbox * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+    .js .chartbox .area { opacity: .1 !important; }
+  }
   @media (max-width: 640px) {
     body { font-size: 16px; }
     nav.top b { display: none; } nav.top a { padding: 10px 11px; }
     section.block, .chapter { padding: 28px 22px; border-radius: 22px; }
     dl.stats, .work .figs { grid-template-columns: 1fr 1fr; }
     table.abil th { width: 76px; } table.abil td.d { white-space: normal; width: 96px; }
+    .chartbox { padding: 16px 12px 10px; }
+    svg.chart .tick { font-size: 22px; } svg.chart .anno, svg.chart .val { font-size: 22px; }
+    svg.chart .tick.odd { display: none; }
   }
 </style>
 </head>
@@ -178,6 +229,12 @@
 </dl>
 <p class="note">늦게 작성한 기록 2일(2026-10-20, 2026-11-06)도 숨기지 않고 그대로 셌습니다.</p>
 <!-- /AUTO:STATS -->
+<!-- AUTO:CHARTS -->
+<div class="charts">
+<figure class="chartbox"><figcaption><b>주차별 강점 행동 실천</b><span class="src">출처: 리추얼 기록 [마무리] 강점 행동 · 단위: 일</span></figcaption><div class="legend"><span><i style="background:#7E1840"></i>실천했다</span><span><i style="background:#C93A6E"></i>일부 실천했다</span><span><i style="background:#EC8FB2"></i>못 했다</span></div><svg viewBox="0 0 640 250" role="img" aria-labelledby="c1t" class="chart"><title id="c1t">주차별 마무리 기록의 강점 행동 결과(일 수)</title><line class="grid" x1="34" x2="630" y1="220" y2="220"/><text class="tick" x="26" y="224" text-anchor="end">0</text><line class="grid" x1="34" x2="630" y1="152" y2="152"/><text class="tick" x="26" y="156" text-anchor="end">2</text><line class="grid" x1="34" x2="630" y1="84" y2="84"/><text class="tick" x="26" y="88" text-anchor="end">4</text><line class="grid" x1="34" x2="630" y1="16" y2="16"/><text class="tick" x="26" y="20" text-anchor="end">6</text><g class="bar" style="--i:0" tabindex="0" data-tip="1주차 · 실천했다 5일"><rect class="hit" x="34" y="16" width="45.8" height="204"/><path fill="#7E1840" d="M45.9 220V54Q45.9 50 49.9 50H63.9Q67.9 50 67.9 54V220Z"/></g><text class="tick x" x="56.9" y="240" text-anchor="middle">1주</text><g class="bar" style="--i:1" tabindex="0" data-tip="2주차 · 실천했다 4일 · 일부 실천했다 1일"><rect class="hit" x="79.8" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="91.8" y="86" width="22" height="134"/><path fill="#C93A6E" d="M91.8 84V54Q91.8 50 95.8 50H109.8Q113.8 50 113.8 54V84Z"/></g><text class="tick x odd" x="102.8" y="240" text-anchor="middle">2주</text><g class="bar" style="--i:2" tabindex="0" data-tip="3주차 · 실천했다 4일"><rect class="hit" x="125.7" y="16" width="45.8" height="204"/><path fill="#7E1840" d="M137.6 220V88Q137.6 84 141.6 84H155.6Q159.6 84 159.6 88V220Z"/></g><text class="tick x" x="148.6" y="240" text-anchor="middle">3주</text><g class="bar" style="--i:3" tabindex="0" data-tip="4주차 · 실천했다 6일"><rect class="hit" x="171.5" y="16" width="45.8" height="204"/><path fill="#7E1840" d="M183.5 220V20Q183.5 16 187.5 16H201.5Q205.5 16 205.5 20V220Z"/></g><text class="tick x odd" x="194.5" y="240" text-anchor="middle">4주</text><g class="bar" style="--i:4" tabindex="0" data-tip="5주차 · 실천했다 3일 · 일부 실천했다 1일"><rect class="hit" x="217.4" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="229.3" y="120" width="22" height="100"/><path fill="#C93A6E" d="M229.3 118V88Q229.3 84 233.3 84H247.3Q251.3 84 251.3 88V118Z"/></g><text class="tick x" x="240.3" y="240" text-anchor="middle">5주</text><g class="bar" style="--i:5" tabindex="0" data-tip="6주차 · 실천했다 2일 · 일부 실천했다 3일"><rect class="hit" x="263.2" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="275.2" y="154" width="22" height="66"/><path fill="#C93A6E" d="M275.2 152V54Q275.2 50 279.2 50H293.2Q297.2 50 297.2 54V152Z"/></g><text class="tick x odd" x="286.2" y="240" text-anchor="middle">6주</text><g class="bar" style="--i:6" tabindex="0" data-tip="7주차 · 실천했다 5일"><rect class="hit" x="309.1" y="16" width="45.8" height="204"/><path fill="#7E1840" d="M321 220V54Q321 50 325 50H339Q343 50 343 54V220Z"/></g><text class="tick x" x="332" y="240" text-anchor="middle">7주</text><g class="bar" style="--i:7" tabindex="0" data-tip="8주차 · 실천했다 5일"><rect class="hit" x="354.9" y="16" width="45.8" height="204"/><path fill="#7E1840" d="M366.8 220V54Q366.8 50 370.8 50H384.8Q388.8 50 388.8 54V220Z"/></g><text class="tick x odd" x="377.8" y="240" text-anchor="middle">8주</text><g class="bar" style="--i:8" tabindex="0" data-tip="9주차 · 실천했다 5일"><rect class="hit" x="400.8" y="16" width="45.8" height="204"/><path fill="#7E1840" d="M412.7 220V54Q412.7 50 416.7 50H430.7Q434.7 50 434.7 54V220Z"/></g><text class="tick x" x="423.7" y="240" text-anchor="middle">9주</text><g class="bar" style="--i:9" tabindex="0" data-tip="10주차 · 실천했다 4일 · 못 했다 1일"><rect class="hit" x="446.6" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="458.5" y="86" width="22" height="134"/><path fill="#EC8FB2" d="M458.5 84V54Q458.5 50 462.5 50H476.5Q480.5 50 480.5 54V84Z"/></g><text class="tick x odd" x="469.5" y="240" text-anchor="middle">10주</text><text class="anno" x="469.5" y="42" text-anchor="middle">못 했다 1일</text><g class="bar" style="--i:10" tabindex="0" data-tip="11주차 · 실천했다 4일 · 일부 실천했다 1일"><rect class="hit" x="492.5" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="504.4" y="86" width="22" height="134"/><path fill="#C93A6E" d="M504.4 84V54Q504.4 50 508.4 50H522.4Q526.4 50 526.4 54V84Z"/></g><text class="tick x" x="515.4" y="240" text-anchor="middle">11주</text><g class="bar" style="--i:11" tabindex="0" data-tip="12주차 · 실천했다 4일 · 일부 실천했다 1일"><rect class="hit" x="538.3" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="550.2" y="86" width="22" height="134"/><path fill="#C93A6E" d="M550.2 84V54Q550.2 50 554.2 50H568.2Q572.2 50 572.2 54V84Z"/></g><text class="tick x odd" x="561.2" y="240" text-anchor="middle">12주</text><g class="bar" style="--i:12" tabindex="0" data-tip="13주차 · 실천했다 3일 · 일부 실천했다 1일"><rect class="hit" x="584.2" y="16" width="45.8" height="204"/><rect fill="#7E1840" x="596.1" y="120" width="22" height="100"/><path fill="#C93A6E" d="M596.1 118V88Q596.1 84 600.1 84H614.1Q618.1 84 618.1 88V118Z"/></g><text class="tick x" x="607.1" y="240" text-anchor="middle">13주</text><line class="axis" x1="34" x2="630" y1="220" y2="220"/></svg><details class="tv"><summary>표로 보기</summary><table><tr><th>주차</th><th>실천했다</th><th>일부 실천했다</th><th>못 했다</th></tr><tr><td>1주</td><td>5</td><td>0</td><td>0</td></tr><tr><td>2주</td><td>4</td><td>1</td><td>0</td></tr><tr><td>3주</td><td>4</td><td>0</td><td>0</td></tr><tr><td>4주</td><td>6</td><td>0</td><td>0</td></tr><tr><td>5주</td><td>3</td><td>1</td><td>0</td></tr><tr><td>6주</td><td>2</td><td>3</td><td>0</td></tr><tr><td>7주</td><td>5</td><td>0</td><td>0</td></tr><tr><td>8주</td><td>5</td><td>0</td><td>0</td></tr><tr><td>9주</td><td>5</td><td>0</td><td>0</td></tr><tr><td>10주</td><td>4</td><td>0</td><td>1</td></tr><tr><td>11주</td><td>4</td><td>1</td><td>0</td></tr><tr><td>12주</td><td>4</td><td>1</td><td>0</td></tr><tr><td>13주</td><td>3</td><td>1</td><td>0</td></tr></table></details></figure>
+<figure class="chartbox"><figcaption><b>아침 호흡 시간, 주간 평균</b><span class="src">출처: 리추얼 기록 [아침] 호흡 · 단위: 분</span></figcaption><svg viewBox="0 0 640 230" role="img" aria-labelledby="c2t" class="chart"><title id="c2t">아침 호흡 시간 주간 평균(분)</title><line class="grid" x1="34" x2="596" y1="200" y2="200"/><text class="tick" x="26" y="204" text-anchor="end">0</text><line class="grid" x1="34" x2="596" y1="163.6" y2="163.6"/><text class="tick" x="26" y="167.6" text-anchor="end">1</text><line class="grid" x1="34" x2="596" y1="127.2" y2="127.2"/><text class="tick" x="26" y="131.2" text-anchor="end">2</text><line class="grid" x1="34" x2="596" y1="90.8" y2="90.8"/><text class="tick" x="26" y="94.8" text-anchor="end">3</text><line class="grid" x1="34" x2="596" y1="54.4" y2="54.4"/><text class="tick" x="26" y="58.4" text-anchor="end">4</text><line class="grid" x1="34" x2="596" y1="18" y2="18"/><text class="tick" x="26" y="22" text-anchor="end">5</text><path class="area" d="M34 197.1 L80.8 181.1 L127.7 109.4 L174.5 118.8 L221.3 67.5 L268.2 97 L315 113.7 L361.8 131.6 L408.7 79.9 L455.5 94.4 L502.3 81 L549.2 124.7 L596 69 L596 200 L34 200Z" fill="#B8245A"/><path class="line" pathLength="1" d="M34 197.1 L80.8 181.1 L127.7 109.4 L174.5 118.8 L221.3 67.5 L268.2 97 L315 113.7 L361.8 131.6 L408.7 79.9 L455.5 94.4 L502.3 81 L549.2 124.7 L596 69" stroke="#B8245A"/><g class="pt" tabindex="0" data-tip="1주차 · 평균 0.08분"><rect class="hit" x="10.6" y="18" width="46.8" height="182"/><line class="cross" x1="34" x2="34" y1="18" y2="200"/><circle cx="34" cy="197.1" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="2주차 · 평균 0.52분"><rect class="hit" x="57.4" y="18" width="46.8" height="182"/><line class="cross" x1="80.8" x2="80.8" y1="18" y2="200"/><circle cx="80.8" cy="181.1" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="3주차 · 평균 2.49분"><rect class="hit" x="104.2" y="18" width="46.8" height="182"/><line class="cross" x1="127.7" x2="127.7" y1="18" y2="200"/><circle cx="127.7" cy="109.4" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="4주차 · 평균 2.23분"><rect class="hit" x="151.1" y="18" width="46.8" height="182"/><line class="cross" x1="174.5" x2="174.5" y1="18" y2="200"/><circle cx="174.5" cy="118.8" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="5주차 · 평균 3.64분"><rect class="hit" x="197.9" y="18" width="46.8" height="182"/><line class="cross" x1="221.3" x2="221.3" y1="18" y2="200"/><circle cx="221.3" cy="67.5" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="6주차 · 평균 2.83분"><rect class="hit" x="244.8" y="18" width="46.8" height="182"/><line class="cross" x1="268.2" x2="268.2" y1="18" y2="200"/><circle cx="268.2" cy="97" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="7주차 · 평균 2.37분"><rect class="hit" x="291.6" y="18" width="46.8" height="182"/><line class="cross" x1="315" x2="315" y1="18" y2="200"/><circle cx="315" cy="113.7" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="8주차 · 평균 1.88분"><rect class="hit" x="338.4" y="18" width="46.8" height="182"/><line class="cross" x1="361.8" x2="361.8" y1="18" y2="200"/><circle cx="361.8" cy="131.6" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="9주차 · 평균 3.3분"><rect class="hit" x="385.2" y="18" width="46.8" height="182"/><line class="cross" x1="408.7" x2="408.7" y1="18" y2="200"/><circle cx="408.7" cy="79.9" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="10주차 · 평균 2.9분"><rect class="hit" x="432.1" y="18" width="46.8" height="182"/><line class="cross" x1="455.5" x2="455.5" y1="18" y2="200"/><circle cx="455.5" cy="94.4" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="11주차 · 평균 3.27분"><rect class="hit" x="478.9" y="18" width="46.8" height="182"/><line class="cross" x1="502.3" x2="502.3" y1="18" y2="200"/><circle cx="502.3" cy="81" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="12주차 · 평균 2.07분"><rect class="hit" x="525.8" y="18" width="46.8" height="182"/><line class="cross" x1="549.2" x2="549.2" y1="18" y2="200"/><circle cx="549.2" cy="124.7" r="4" fill="#B8245A"/></g><g class="pt" tabindex="0" data-tip="13주차 · 평균 3.6분"><rect class="hit" x="572.6" y="18" width="46.8" height="182"/><line class="cross" x1="596" x2="596" y1="18" y2="200"/><circle cx="596" cy="69" r="4" fill="#B8245A"/></g><text class="val" x="34" y="185.1" text-anchor="middle">0.08분</text><text class="val" x="606" y="73" text-anchor="start">3.6분</text><text class="tick" x="34" y="220" text-anchor="middle">1주</text><text class="tick" x="127.7" y="220" text-anchor="middle">3주</text><text class="tick" x="221.3" y="220" text-anchor="middle">5주</text><text class="tick" x="315" y="220" text-anchor="middle">7주</text><text class="tick" x="408.7" y="220" text-anchor="middle">9주</text><text class="tick" x="502.3" y="220" text-anchor="middle">11주</text><text class="tick" x="596" y="220" text-anchor="middle">13주</text><line class="axis" x1="34" x2="596" y1="200" y2="200"/></svg><details class="tv"><summary>표로 보기</summary><table><tr><th>주차</th><th>평균(분)</th></tr><tr><td>1주</td><td>0.08</td></tr><tr><td>2주</td><td>0.52</td></tr><tr><td>3주</td><td>2.49</td></tr><tr><td>4주</td><td>2.23</td></tr><tr><td>5주</td><td>3.64</td></tr><tr><td>6주</td><td>2.83</td></tr><tr><td>7주</td><td>2.37</td></tr><tr><td>8주</td><td>1.88</td></tr><tr><td>9주</td><td>3.3</td></tr><tr><td>10주</td><td>2.9</td></tr><tr><td>11주</td><td>3.27</td></tr><tr><td>12주</td><td>2.07</td></tr><tr><td>13주</td><td>3.6</td></tr></table></details></figure>
+</div>
+<!-- /AUTO:CHARTS -->
   </section>
 
   <section class="block glass">
@@ -239,5 +296,32 @@
 <!-- /AUTO:FOOTER -->
   <p>이야기 속 다른 사람은 실명 대신 호칭으로만 적었습니다.</p>
 </div></footer>
+<script>
+(function () {
+  var els = document.querySelectorAll('.chapter, section.block, dl.stats .stat, .chartbox');
+  els.forEach(function (el) { el.classList.add('reveal'); });
+  var show = function (el) { el.classList.add('in'); };
+  if (!('IntersectionObserver' in window)) { els.forEach(show); return; }
+  var io = new IntersectionObserver(function (ents) {
+    ents.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (el) { io.observe(el); });
+  // 차트 툴팁: 마우스와 키보드 포커스 모두
+  document.querySelectorAll('.chartbox').forEach(function (box) {
+    var tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('role', 'status'); box.appendChild(tip);
+    var place = function (g) {
+      var r = g.querySelector('path, circle, rect:not(.hit)') || g; var b = r.getBoundingClientRect(), o = box.getBoundingClientRect();
+      tip.textContent = g.getAttribute('data-tip');
+      tip.style.left = (b.left - o.left + b.width / 2) + 'px'; tip.style.top = (b.top - o.top) + 'px'; tip.classList.add('on');
+    };
+    box.querySelectorAll('[data-tip]').forEach(function (g) {
+      g.addEventListener('pointerenter', function () { place(g); });
+      g.addEventListener('focus', function () { place(g); });
+      g.addEventListener('pointerleave', function () { tip.classList.remove('on'); });
+      g.addEventListener('blur', function () { tip.classList.remove('on'); });
+    });
+  });
+})();
+</script>
 </body>
 </html>
